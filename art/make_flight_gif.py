@@ -3,6 +3,7 @@
 #   art/owl_flight_paper.gif  on the journal-paper colour of the Nexus header
 # …and a stationary loop: the owl hovers in place, flapping, bobbing gently (seamless, endless).
 #   art/owl_hover.gif         transparent        art/owl_hover_paper.gif  on paper
+#   Two wingbeats per loop; she blinks once in the second (lids half, shut, shut, half).
 import math, os
 from PIL import Image
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -53,20 +54,22 @@ save(frames((0, 0, 0, 0)), os.path.join(HERE, "owl_flight.gif"), True)
 save(frames((233, 223, 200, 255)), os.path.join(HERE, "owl_flight_paper.gif"), False)
 # stationary loop
 HW = 300
+big = {(f, b): flying(f, 512, blink=b).resize((200, 200), Image.LANCZOS) for f in range(3) for b in range(3)}
+BLINK = {32: 1, 33: 2, 34: 2, 35: 1}   # frame → lids (half, shut, shut, half): about a quarter of a second
 def hover(bg):
     out = []
     seq = [0, 0, 1, 2, 2, 1]   # wings up, down
-    N = 24
+    N = 48                     # two bob cycles, so the blink doesn't come round every second
     for i in range(N):
-        t = i / N
+        t = (i % 24) / 24
         y = HW / 2 + 10 * math.sin(2 * math.pi * t) - 4
-        sp = sprites[seq[i % len(seq)]].resize((200, 200), Image.LANCZOS).rotate(3 * math.sin(2 * math.pi * t), resample=Image.BICUBIC)
+        sp = big[(seq[i % len(seq)], BLINK.get(i, 0))].rotate(3 * math.sin(2 * math.pi * t), resample=Image.BICUBIC)
         im = Image.new("RGBA", (HW, HW), bg); im.alpha_composite(sp, (HW // 2 - 100, int(y - 100))); out.append(im)
     return out
 _W, _H = W, H
 W = H = HW
-save(hover((0, 0, 0, 0)), os.path.join(HERE, "owl_hover.gif"), True, [55] * 24)
-save(hover((233, 223, 200, 255)), os.path.join(HERE, "owl_hover_paper.gif"), False, [55] * 24)
+save(hover((0, 0, 0, 0)), os.path.join(HERE, "owl_hover.gif"), True, [55] * 48)
+save(hover((233, 223, 200, 255)), os.path.join(HERE, "owl_hover_paper.gif"), False, [55] * 48)
 W, H = _W, _H
 print("art/owl_hover.gif and art/owl_hover_paper.gif written")
 print("art/owl_flight.gif and art/owl_flight_paper.gif written")

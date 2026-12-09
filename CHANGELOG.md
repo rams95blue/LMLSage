@@ -1,5 +1,10 @@
 # Changelog
 
+## Next (in progress)
+
+- **The owl blinks.** The hover loop (`art/owl_hover.gif`, used on GitHub and Nexus) now runs two wingbeats with a blink in the second (lids half, shut, shut, half). The eyelid frames are in `art/blink/`, ready for the app's idle owl in the next build.
+- An in-game screenshot of the Sage Watcher on GitHub and Nexus.
+
 ## 0.31 (build 2026.12.08)
 
 Changes since 0.3.

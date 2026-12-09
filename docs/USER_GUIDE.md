@@ -315,6 +315,9 @@ Troubleshoot → **Sage Watcher…** turns on a small ScriptHookRDR2 plugin (`Sa
 
 The Doctor reads it: a crash inside a plugin is critical (with a button to turn it off), a plugin that keeps causing errors, sessions without a clean exit, hangs, Windows running out of memory, frequent hitches. It never changes anything in the game; turn it off when you're done.
 
+![Sage Watcher in game: the status line at the top left](screenshots/25_watcher_in_game.jpg)
+*In game with the Watcher on (0.2's text-only line; since 0.3 the owl idles beside it).*
+
 **On-screen overlay.** The Watcher window picks what the plugin shows in game:
 - **Text with the owl** (default): the status line stays on, with the pixel owl idling beside it (it looks around, blinks and bobs)
 - **Fade away**: the same, fading out after the number of seconds you choose (it comes back each time the game starts)

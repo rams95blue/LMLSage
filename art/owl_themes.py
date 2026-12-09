@@ -3,7 +3,7 @@ import math, random, sys
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 INK=(58,40,24,255); PAPER=(233,223,200,255); EDGE=(168,148,112,255)
 # the owl's own colours (a tawny horned owl): body, chest, facial disc, eyes, beak, branch
-BODY=(98,54,24,255); CHEST=(228,194,138,255); FACE=(238,216,174,255); IRIS=(250,184,30,255); BEAK=(232,150,40,255); WOOD=(140,102,60,255)
+BODY=(98,54,24,255); CHEST=(228,194,138,255); FACE=(238,216,174,255); LID=(206,170,118,255); IRIS=(250,184,30,255); BEAK=(232,150,40,255); WOOD=(140,102,60,255)
 ACC={'doctor':(178,52,44,255),'details':(52,96,150,255),'conflicts':(150,110,30,255),'graphics':(40,130,120,255),
      'advisor':(70,60,140,255),'activity':(90,90,90,255),'troubleshoot':(120,80,40,255),'backups':(60,120,60,255),'plugins':(150,70,150,255),'settings':(90,90,110,255),
      'keys':(40,110,170,255),'merge':(170,90,40,255),'wise':(120,70,170,255),'tips':(200,140,30,255),'watcher':(60,110,90,255)}
@@ -17,7 +17,8 @@ def jl(d, pts, w, seed, passes=2, amp=1.4, col=INK):
 def arc(cx,cy,rx,ry,a0,a1,n=40):
     return [(cx+rx*math.cos(math.radians(a0+(a1-a0)*i/n)), cy+ry*math.sin(math.radians(a0+(a1-a0)*i/n))) for i in range(n+1)]
 
-def base(d,k,P,W, branch=True, tufts=True):
+def base(d,k,P,W, branch=True, tufts=True, blink=0):
+    """blink: 0 eyes open, 1 lids half down, 2 eyes shut (for the blink in the idle loop)."""
     lower=arc(128,138,58,80,-15,195,48)
     top=[(78,74),(64,38),(102,62),(128,56),(154,62),(192,38),(178,74)] if tufts else [(78,74),(84,58),(102,52),(128,50),(154,52),(172,58),(178,74)]
     if branch: d.line(P([(52,226),(204,222)]),fill=WOOD,width=max(2,int(11*k)))        # the branch, under the feet
@@ -28,7 +29,20 @@ def base(d,k,P,W, branch=True, tufts=True):
     jl(d,P(arc(128,108,52,40,200,340,24)),max(1,int(4*k)),2,amp=1.2*k)
     for cx in (100,156):
         d.ellipse([(cx-22)*k,(104-22)*k,(cx+22)*k,(104+22)*k],fill=IRIS,outline=INK,width=W)
+        if blink==2:
+            # shut: the feathered lid over the whole eye, a soft closed line across it
+            d.ellipse([(cx-22)*k,(104-22)*k,(cx+22)*k,(104+22)*k],fill=LID,outline=INK,width=W)
+            jl(d,P([(cx-17,103),(cx-8,109),(cx,111),(cx+8,109),(cx+17,103)]),max(1,int(5*k)),30+cx,passes=1,amp=0.3*k)
+            continue
         d.ellipse([(cx-9)*k,(106-9)*k,(cx+9)*k,(106+9)*k],fill=INK)
+        if blink==1:
+            # half: the lid comes down to just above the pupil's middle
+            ye=104-22+24; dy=ye-104; a=math.degrees(math.asin(dy/22.0))
+            lid=arc(cx,104,22,22,180-a,360+a,24)
+            d.polygon(P(lid),fill=LID)
+            jl(d,P([(cx-21,ye-1),(cx,ye+3),(cx+21,ye-1)]),max(1,int(5*k)),40+cx,passes=1,amp=0.3*k)
+            d.ellipse([(cx-22)*k,(104-22)*k,(cx+22)*k,(104+22)*k],outline=INK,width=W)
+            continue
         d.ellipse([(cx-6)*k,(99-3)*k,(cx)*k,(99+3)*k],fill=(255,250,236,255))              # catch-light
     d.polygon(P([(119,126),(128,146),(137,126)]),fill=BEAK)
     jl(d,P([(119,126),(128,146),(137,126)]),W,3,amp=0.8*k)
@@ -165,8 +179,8 @@ def owl(theme,S=512,tile=False,halo=True):
         im=Image.alpha_composite(bg,im)
     return im
 
-def flying(frame,S=256):
-    """The owl in flight for the start-up loop: frame 0 wings up, 1 level, 2 wings down."""
+def flying(frame,S=256,blink=0):
+    """The owl in flight for the start-up loop: frame 0 wings up, 1 level, 2 wings down. blink: 0 open, 1 half, 2 shut."""
     k=S/256.0; im=Image.new("RGBA",(S,S),(0,0,0,0)); d=ImageDraw.Draw(im)
     W=max(1,int(6*k)); P=lambda pts:[(x*k,y*k) for x,y in pts]
     WING=(78,42,18,255); FEATH=(150,104,60,255)
@@ -177,7 +191,7 @@ def flying(frame,S=256):
         for j in range(3):
             a=0.35+0.22*j; x0=sx+(pts[2][0]-sx)*a; y0=118+(pts[2][1]-118)*a
             jl(d,P([(x0,y0+6),(x0+side*10,y0+24)]),max(1,int(3*k)),210+j,passes=1,amp=0.4*k,col=FEATH)
-    base(d,k,P,W,branch=False,tufts=True)
+    base(d,k,P,W,branch=False,tufts=True,blink=blink)
     a=im.split()[3]; r=2*max(1,int(2.2*k))+1
     rim=a.filter(ImageFilter.MaxFilter(r)).point(lambda v: int(v*0.85))
     bg=Image.new("RGBA",(S,S),(244,236,216,0)); bg.putalpha(rim)
@@ -195,3 +209,5 @@ for i,t in enumerate(ACC):
 sheet.save(f"{out}/sheet.png")
 for i in range(3):
     flying(i,512).resize((128,128),Image.LANCZOS).save(f"{out}/owl_fly{i}.png")
+    for b,name in ((1,"half"),(2,"shut")):   # blink frames for the idle loop
+        flying(i,512,blink=b).resize((128,128),Image.LANCZOS).save(f"{out}/owl_fly{i}_{name}.png")

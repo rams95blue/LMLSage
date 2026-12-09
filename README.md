@@ -37,6 +37,11 @@ Sage doesn't include, patch or modify any LML file. It reads your setup, and wri
 | ![Find anything](docs/screenshots/19_find_anything.png) **Find anything (Ctrl+K)** — any button, menu entry, tab, mod or help topic | ![First steps](docs/screenshots/21_first_steps.png) **First steps** — what to do first, a button for each step |
 | ![Help](docs/screenshots/20_help_for_this_tab.png) **F1** — what this tab shows and what to do there | ![Add advice](docs/screenshots/22_add_advice.png) **Advice** — your own tips and rules; share them on GitHub or Nexus |
 
+**Sage Watcher in game** — the status line at the top left while it collects debug data (taken with 0.2's text-only line; since 0.3 a little pixel owl idles beside it):
+
+![Sage Watcher in game](docs/screenshots/25_watcher_in_game.jpg)
+![The Watcher's line, zoomed](docs/screenshots/25_watcher_in_game_detail.png)
+
 More in [`docs/screenshots`](docs/screenshots).
 
 ## Features
@@ -131,7 +136,7 @@ dotnet build tests/Tests.csproj -c Release      # Windows, then run tests\bin\Re
 | `src/` | All C# source (one assembly, `LmlSage` namespace) |
 | `assets/` | Icon and owl art embedded in the exe |
 | `docs/` | User guide, screenshots, banner |
-| `art/` | Owl and banner generators (Python + Pillow), the editable SVG owl, and the flight/hover GIFs (`owl_flight*.gif`, `owl_hover*.gif`) |
+| `art/` | Owl and banner generators (Python + Pillow), the editable SVG owl, and the flight/hover GIFs (`owl_flight*.gif`, `owl_hover*.gif`, the hover with a blink), and `art/blink/` (the blink frames for the app's idle owl) |
 | `nexus/` | The Nexus page text (BBCode) and page checklist |
 | `rules/` | The shared load-order rule list, the table of contested game functions and the game's controls (`game-controls.json`, from femga/rdr3_discoveries) — all built into the exe |
 | `watcher/` | Sage Watcher, the optional debug plugin: C source, import definitions, `build.sh` (clang + lld-link) and the prebuilt `SageWatcher.asi` embedded in the exe |
